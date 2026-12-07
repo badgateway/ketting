@@ -1,4 +1,4 @@
-import * as uriTemplate from 'uri-template';
+import { parseTemplate } from 'url-template';
 import { resolve } from './uri.js';
 import { LinkVariables, Link } from '../link.js';
 
@@ -19,7 +19,6 @@ export function expand(arg1: string|Link, arg2: string|LinkVariables, arg3?: Lin
     template = arg1.href;
     vars =  arg2 as LinkVariables;
   }
-  const templ = uriTemplate.parse(template);
-  const expanded = templ.expand(vars);
+  const expanded = parseTemplate(template).expand(vars);
   return resolve(context, expanded);
 }

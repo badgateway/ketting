@@ -1,6 +1,15 @@
 ChangeLog
 =========
 
+9.3.1 (????-??-??)
+------------------
+
+* URI templates are now expanded with `url-template` instead of
+  `uri-template`. Characters below 0x10 in template variables, such as a tab,
+  are now percent-encoded with two hex digits (`%09` instead of `%9`), which
+  servers such as Tomcat rejected.
+
+
 9.3.0 (2026-09-28)
 ------------------
 
