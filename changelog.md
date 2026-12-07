@@ -1,7 +1,7 @@
 ChangeLog
 =========
 
-9.3.1 (????-??-??)
+9.3.1 (2026-12-07)
 ------------------
 
 * #571 URI templates are now expanded with `url-template` instead of
