@@ -62,7 +62,7 @@
     "http-link-header": "^1.0.3",
     "query-string": "^9.3.1",
     "sax": "^1.2.4",
-    "uri-template": "^2.0.0"
+    "url-template": "^3.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
