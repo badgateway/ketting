@@ -8,6 +8,8 @@ ChangeLog
   `uri-template`. Characters below 0x10 in template variables, such as a tab,
   are now percent-encoded with two hex digits (`%09` instead of `%9`), which
   servers such as Tomcat rejected.
+* #567, #568 The documentation moved from the GitHub wiki into `readme.md` and
+  `docs/`. The npm package now ships `docs/`, `changelog.md` and `logo.png`.
 
 
 9.3.0 (2026-09-28)
