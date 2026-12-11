@@ -1,7 +1,7 @@
 import { describe, it, expect } from '#ketting-test';
 
 import { factory } from '#ketting-dist/state/jsonapi.js';
-import { BaseState, Client } from 'ketting';
+import { BaseState, Client, LinkNotFound } from 'ketting';
 
 describe('JsonApi representor', () => {
 
@@ -114,6 +114,62 @@ describe('JsonApi representor', () => {
         context: '/foo.json',
         href: 'https://example.com',
         rel: 'example',
+      }
+    ]);
+
+  });
+
+  it('should ignore null links' , async() => {
+
+    const input = {
+      links: {
+        self: 'https://example.org',
+        prev: null,
+        next: { href: 'https://example.com' },
+      },
+      data: [],
+    };
+    const r = await callFactory(input);
+    expect(r.links.getAll()).to.eql([
+      {
+        context: '/foo.json',
+        href: 'https://example.org',
+        rel: 'self',
+      },
+      {
+        context: '/foo.json',
+        href: 'https://example.com',
+        rel: 'next',
+      }
+    ]);
+    expect(r.links.has('prev')).to.equal(false);
+    expect(r.mayFollow('prev')).to.equal(undefined);
+    expect(() => r.follow('prev')).to.throw(LinkNotFound);
+
+  });
+
+  it('should ignore null self links of collection members' , async() => {
+
+    const input = {
+      data: [
+        {
+          type: 'foo',
+          id: 'bar',
+          links: { self: null },
+        },
+        {
+          type: 'foo',
+          id: 'baz',
+          links: { self: 'https://example.org' },
+        },
+      ],
+    };
+    const r = await callFactory(input);
+    expect(r.links.getAll()).to.eql([
+      {
+        context: '/foo.json',
+        href: 'https://example.org',
+        rel: 'item',
       }
     ]);
 

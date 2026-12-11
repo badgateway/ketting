@@ -26,10 +26,10 @@ export const factory = async (client: Client, uri: string, response: Response): 
 
 };
 /**
- * A JSON:API link can either be a string, or an object with at least a href
- * property.
+ * A JSON:API link can either be a string, an object with at least a href
+ * property, or null if the link does not exist.
  */
-type JsonApiLink = string | { href: string };
+type JsonApiLink = string | { href: string } | null;
 
 /**
  * This type is a full 'links' object, which might appear on the top level
@@ -77,9 +77,9 @@ function parseJsonApiLinks(contextUri: string, body: JsonApiTopLevelObject): Lin
   for (const [rel, linkValue] of Object.entries(body.links)) {
 
     if (Array.isArray(linkValue)) {
-      result.push(...linkValue.map( link => parseJsonApiLink(contextUri, rel, link)));
+      result.push(...linkValue.flatMap( link => parseJsonApiLink(contextUri, rel, link)));
     } else {
-      result.push(parseJsonApiLink(contextUri, rel, linkValue!));
+      result.push(...parseJsonApiLink(contextUri, rel, linkValue!));
     }
 
   }
@@ -108,12 +108,7 @@ function parseJsonApiCollection(contextUri: string, body: JsonApiTopLevelObject)
 
     if ('links' in member && 'self' in member.links!) {
 
-      const selfLink = parseJsonApiLink(contextUri, 'self', member.links!.self!);
-      result.push({
-        context: contextUri,
-        href: selfLink.href,
-        rel: 'item'
-      });
+      result.push(...parseJsonApiLink(contextUri, 'item', member.links!.self!));
 
     }
   }
@@ -124,14 +119,18 @@ function parseJsonApiCollection(contextUri: string, body: JsonApiTopLevelObject)
 
 /**
  * This function takes a single link value from a JSON:API link object, and
- * returns a object of type Link
+ * returns a list with one Link, or an empty list if the link does not exist.
  */
-function parseJsonApiLink(contextUri: string, rel: string, link: JsonApiLink): Link {
+function parseJsonApiLink(contextUri: string, rel: string, link: JsonApiLink): Link[] {
 
-  return ({
+  if (link === null) {
+    return [];
+  }
+
+  return [{
     context: contextUri,
     rel,
     href: typeof link === 'string' ? link : link.href,
-  });
+  }];
 
 }
