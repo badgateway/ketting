@@ -6,6 +6,8 @@ ChangeLog
 
 * #569 `Link` header entries without a `rel` parameter are now ignored
   instead of throwing a `TypeError` (RFC 8288 Appendix B.2).
+* #573 JSON:API links with a `null` value are now treated as missing links
+  instead of throwing a `TypeError`.
 
 
 9.3.1 (2026-12-07)

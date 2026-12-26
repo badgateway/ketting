@@ -1,6 +1,6 @@
 import {describe, it, expect} from '#ketting-test';
 
-import {BaseState, Ketting, Resource} from 'ketting';
+import {BaseState, Ketting, LinkNotFound, Resource} from 'ketting';
 
 describe('Following a JSON API link', async () => {
 
@@ -25,6 +25,13 @@ describe('Following a JSON API link', async () => {
     const jsonapi = await ketting.follow('json-api');
     const next = await jsonapi.follow('next');
     expect(next.uri).to.equal('https://example.org/next-jsonapi');
+
+  });
+  it('should treat a null link as a missing link', async ({testApplicationUris}) => {
+
+    const ketting = new Ketting(testApplicationUris.createTenantUri() + '/hal1.json');
+    const jsonapi = await ketting.follow('json-api');
+    await expect(jsonapi.follow('prev')).rejects.toThrow(LinkNotFound);
 
   });
   it('should allow following collection members via the "item" rel', async ({testApplicationUris}) => {
