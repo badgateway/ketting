@@ -138,7 +138,7 @@ function parseCjLinks(contextUri: string, body: CjDocument) {
     // Things that are in the 'queries' array can be considered links too.
     for (const query of body.collection.queries) {
 
-      if (!query.data) {
+      if (!query.data?.length) {
         // Non-templated
         result.push({
           context: contextUri,
@@ -148,11 +148,11 @@ function parseCjLinks(contextUri: string, body: CjDocument) {
         });
       } else {
         // This query has a data property so we need 50% more magic
+        const operator = /\?/.test(query.href) ? '&' : '?';
+        const names = query.data.map( property => property.name );
         result.push({
           context: contextUri,
-          href: query.href + query.data.map(
-            property => '{?' + property.name + '}'
-          ).join(''),
+          href: query.href + '{' + operator + names.join(',') + '}',
           templated: true,
           rel: query.rel,
           title: query.name,

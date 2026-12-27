@@ -8,6 +8,8 @@ ChangeLog
   instead of throwing a `TypeError` (RFC 8288 Appendix B.2).
 * #573 JSON:API links with a `null` value are now treated as missing links
   instead of throwing a `TypeError`.
+* #575 All fields of a Collection+JSON query now end up in a single query
+  string (`?name=doe&page=2` instead of `?name=doe?page=2`).
 
 
 9.3.1 (2026-12-07)
