@@ -173,6 +173,74 @@ describe('collection+json representor', () => {
     expect(cj.links.getAll()).to.eql([]);
 
   });
+
+  it('should put all fields of a query in one query string', async () => {
+
+    const exampleObj = { 'collection' :
+      {
+        'queries' : [
+          {'rel' : 'search', 'href' : 'http://example.org/friends/search',
+            'data' : [
+              {'name' : 'name', 'value' : ''},
+              {'name' : 'page', 'value' : ''}
+            ]
+          },
+        ],
+      }
+    };
+
+    const cj = await callFactory('http://example.org/friends/', exampleObj);
+
+    expect(cj.follow('search', { name: 'doe', page: 2 }).uri).to.equal('http://example.org/friends/search?name=doe&page=2');
+    expect(cj.follow('search', { page: 2 }).uri).to.equal('http://example.org/friends/search?page=2');
+    expect(cj.follow('search').uri).to.equal('http://example.org/friends/search');
+
+  });
+
+  it('should add the fields of a query to an existing query string', async () => {
+
+    const exampleObj = { 'collection' :
+      {
+        'queries' : [
+          {'rel' : 'search', 'href' : 'http://example.org/friends/search?sort=name',
+            'data' : [
+              {'name' : 'name', 'value' : ''},
+              {'name' : 'page', 'value' : ''}
+            ]
+          },
+        ],
+      }
+    };
+
+    const cj = await callFactory('http://example.org/friends/', exampleObj);
+
+    expect(cj.follow('search', { name: 'doe', page: 2 }).uri).to.equal('http://example.org/friends/search?sort=name&name=doe&page=2');
+    expect(cj.follow('search').uri).to.equal('http://example.org/friends/search?sort=name');
+
+  });
+
+  it('should not template a query without fields', async () => {
+
+    const exampleObj = { 'collection' :
+      {
+        'queries' : [
+          {'rel' : 'get-new', 'href' : 'http://example.org/friends/new', 'data' : [] },
+        ],
+      }
+    };
+
+    const cj = await callFactory('http://example.org/friends/', exampleObj);
+
+    expect(cj.links.getAll()).to.eql([
+      {
+        rel: 'get-new',
+        href: 'http://example.org/friends/new',
+        context: 'http://example.org/friends/',
+        title: undefined,
+      },
+    ]);
+
+  });
 });
 
 function callFactory(uri: string, body: any) {
