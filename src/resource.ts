@@ -186,6 +186,9 @@ export class Resource<T = any> extends EventEmitter {
       optionsToRequestInit('POST', options)
     );
 
+    if (response.redirected) {
+      return this.client.getStateForResponse(response.url, response);
+    }
     return this.client.getStateForResponse(this.uri, response);
 
   }
@@ -195,6 +198,9 @@ export class Resource<T = any> extends EventEmitter {
    *
    * If a server responds with a 201 Status code and a Location header,
    * it will automatically return the newly created resource.
+   *
+   * If the server redirected the request, for example with a 303 Status code,
+   * it will return the resource at the end of the redirection.
    *
    * If the server responded with a 204 or 205, this function will return
    * `this`.
@@ -214,9 +220,12 @@ export class Resource<T = any> extends EventEmitter {
       case 204 :
       case 205 :
         return this;
-      default:
-        throw new Error('Did not receive a 201, 204 or 205 status code so we could not follow to the next resource');
     }
+
+    if (response.redirected) {
+      return this.go(response.url);
+    }
+    throw new Error('Did not receive a 201, 204 or 205 status code, nor a redirection, so we could not follow to the next resource');
 
   }
 

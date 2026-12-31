@@ -8,6 +8,10 @@ ChangeLog
   instead of throwing a `TypeError` (RFC 8288 Appendix B.2).
 * #573 JSON:API links with a `null` value are now treated as missing links
   instead of throwing a `TypeError`.
+* #577 `postFollow()` and `submitFollow()` now return the resource the server
+  redirected to, for example with `303 See Other`, instead of throwing. The
+  state returned by `post()` and `submit()` now has the URI of that resource
+  instead of the URI the request was sent to.
 
 
 9.3.1 (2026-12-07)
