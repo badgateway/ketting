@@ -265,7 +265,9 @@ const newArticleResource = await collectionResource.postFollow({
 
 `postFollow()` returns the new `Resource`. If the server replies with
 `204 No Content` or `205 Reset Content` instead, it returns the resource the
-request was sent to. Any other status is an error.
+request was sent to. If the server redirects the request, for example with
+`303 See Other` to a resource that already exists, it returns the resource at
+the end of the redirection. Any other status is an error.
 
 #### RPC-like operations with POST and PATCH
 

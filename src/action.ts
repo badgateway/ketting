@@ -62,6 +62,9 @@ export interface Action<T extends Record<string, any> = Record<string, any>> ext
    * If a server responds with a 201 Status code and a Location header,
    * it will automatically return the newly created resource.
    *
+   * If the server redirected the request, for example with a 303 Status code,
+   * it will return the resource at the end of the redirection.
+   *
    * If the server responded with a 204 or 205, this function will return
    * `this`.
    */
@@ -133,8 +136,10 @@ export class SimpleAction<TFormData extends Record<string, any>> implements Acti
       return resource.get();
     }
     const response = await this.fetchOrThrowWithBody(uri, newFormData);
-    const state = this.client.getStateForResponse(uri.toString(), response);
-    return state;
+    if (response.redirected) {
+      return this.client.getStateForResponse(response.url, response);
+    }
+    return this.client.getStateForResponse(uri.toString(), response);
   }
 
   async submitFollow(formData: TFormData): Promise<Resource> {
@@ -157,9 +162,12 @@ export class SimpleAction<TFormData extends Record<string, any>> implements Acti
       case 204 :
       case 205 :
         return this.client.go(uri.toString());
-      default:
-        throw new Error('Did not receive a 201, 204 or 205 status code so we could not follow to the next resource');
     }
+
+    if (response.redirected) {
+      return this.client.go(response.url);
+    }
+    throw new Error('Did not receive a 201, 204 or 205 status code, nor a redirection, so we could not follow to the next resource');
   }
 
   private validateForm(formData: TFormData): TFormData {
